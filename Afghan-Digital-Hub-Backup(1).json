@@ -1,0 +1,58 @@
+{
+  "services": [
+    {
+      "id": "s1",
+      "name": "د ویب‌سایټ جوړول",
+      "category": "web",
+      "price": 1000,
+      "icon": "💻",
+      "description": "د شخصي، ښوونځي او کاروباري ویب‌سایټونو جوړول."
+    },
+    {
+      "id": "s2",
+      "name": "ګرافیک ډیزاین",
+      "category": "design",
+      "price": 500,
+      "icon": "🎨",
+      "description": "د پوسټرونو، لوګو او ټولنیزو رسنیو ډیزاین."
+    },
+    {
+      "id": "s3",
+      "name": "انګلیسي زده کړه",
+      "category": "education",
+      "price": 300,
+      "icon": "📚",
+      "description": "د انګلیسي ژبې د زده کړې او تمرین خدمتونه."
+    },
+    {
+      "id": "s4",
+      "name": "د اسنادو جوړول",
+      "category": "documents",
+      "price": 200,
+      "icon": "📄",
+      "description": "د Word او PDF اسنادو جوړول او تنظیمول."
+    },
+    {
+      "id": "s5",
+      "name": "کمپیوټر زده کړه",
+      "category": "computer",
+      "price": 400,
+      "icon": "🖥️",
+      "description": "د کمپیوټر اساسي مهارتونه او عملي زده کړه."
+    },
+    {
+      "id": "s6",
+      "name": "د ښوونځي ویب‌سایټ",
+      "category": "web",
+      "price": 1500,
+      "icon": "🏫",
+      "description": "د ښوونځیو لپاره مسلکي معلوماتي ویب‌سایټ."
+    }
+  ],
+  "requests": [],
+  "favorites": [],
+  "settings": {
+    "businessName": "Afghan Digital Hub",
+    "language": "ps"
+  }
+}
