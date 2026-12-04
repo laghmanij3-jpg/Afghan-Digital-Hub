@@ -1,0 +1,9 @@
+	
+0	
+relation	
+0	"delegate_permission/common.handle_all_urls"
+target	
+namespace	"android_app"
+package_name	"io.github.laghmanij3_jpg.twa"
+sha256_cert_fingerprints	
+0	"3F:44:28:C7:68:E7:78:D9:F8:32:42:FF:2E:12:66:EA:40:D3:1D:B8:C9:62:3C:E0:F4:04:4F:DE:23:CA:08:37"
