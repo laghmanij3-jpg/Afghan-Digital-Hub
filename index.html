@@ -4,78 +4,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1425">
-  <meta name="description" content="Afghan Digital Hub - د افغان ډیجیټل خدمتونو مرکز">
+
   <title>Afghan Digital Hub | افغان ډیجیټل هب</title>
 
-  <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="data:,">
+  <meta name="description" content="Afghan Digital Hub - د افغانستان ډیجیټلي خدماتو مرکز">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="application-name" content="Afghan Digital Hub">
+
+  <!-- PWA MANIFEST -->
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- APP ICONS -->
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <!-- MOBILE APP SETTINGS -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
 
-  <!-- =================================
-       LOGIN / REGISTER
-  ================================== -->
-
+  <!-- LOGIN / REGISTER -->
   <section id="authScreen" class="auth-screen">
-
     <div class="auth-overlay"></div>
 
     <div class="auth-card">
-
       <div class="auth-logo">AF</div>
-
       <h1 class="brand-title">Afghan Digital Hub</h1>
-
       <h2 id="authTitle">بېرته ښه راغلاست!</h2>
-
-      <p id="authSubtitle">
-        خپل حساب ته ننوتل
-      </p>
+      <p id="authSubtitle">خپل حساب ته ننوتل</p>
 
       <form id="authForm">
-
         <div id="nameLabel" class="form-group hidden">
           <label for="authName">بشپړ نوم</label>
-          <input
-            type="text"
-            id="authName"
-            placeholder="خپل نوم ولیکئ"
-            autocomplete="name"
-          >
+          <input type="text" id="authName" placeholder="خپل نوم ولیکئ" autocomplete="name">
         </div>
 
         <div class="form-group">
           <label for="authEmail">ایمیل</label>
-          <input
-            type="email"
-            id="authEmail"
-            placeholder="name@example.com"
-            required
-            autocomplete="email"
-          >
+          <input type="email" id="authEmail" placeholder="name@example.com" required autocomplete="email">
         </div>
 
         <div class="form-group">
           <label for="authPassword">پاسورډ</label>
-
           <div class="password-box">
-            <input
-              type="password"
-              id="authPassword"
-              placeholder="پاسورډ ولیکئ"
-              minlength="6"
-              required
-              autocomplete="current-password"
-            >
-
-            <button
-              type="button"
-              id="passwordToggle"
-              class="password-toggle">
-              ښکاره
-            </button>
+            <input type="password" id="authPassword" placeholder="پاسورډ ولیکئ" minlength="6" required autocomplete="current-password">
+            <button type="button" id="passwordToggle" class="password-toggle">ښکاره</button>
           </div>
         </div>
 
@@ -85,57 +64,37 @@
             ما په یاد وساته
           </label>
 
-          <button
-            type="button"
-            id="forgotPassword"
-            class="text-button">
+          <button type="button" id="forgotPassword" class="text-button">
             پاسورډ هېر شوی؟
           </button>
         </div>
 
-        <button
-          type="submit"
-          id="authSubmit"
-          class="btn primary auth-submit">
+        <button type="submit" id="authSubmit" class="btn primary auth-submit">
           ننوتل
         </button>
 
         <p id="authMessage" class="form-message"></p>
-
       </form>
 
       <div class="auth-switch">
         <span id="authSwitchText">حساب نه لرئ؟</span>
-
-        <button
-          type="button"
-          id="authSwitchButton"
-          class="text-button">
+        <button type="button" id="authSwitchButton" class="text-button">
           نوی حساب جوړ کړئ
         </button>
       </div>
 
       <div class="auth-security">
-        🔒 ستاسو معلومات په همدې براوزر کې ساتل کېږي
+        🔒 ستاسو حساب د Supabase له لارې اداره کېږي
       </div>
-
     </div>
   </section>
 
-
-  <!-- =================================
-       MAIN APPLICATION
-  ================================== -->
-
+  <!-- MAIN APPLICATION -->
   <div id="appShell" class="app-shell hidden">
 
-    <!-- SIDEBAR -->
-
     <aside id="sidebar" class="sidebar">
-
       <div class="sidebar-brand">
         <div class="brand-icon">AF</div>
-
         <div>
           <h2>Afghan Digital Hub</h2>
           <small>ډیجیټل مرکز</small>
@@ -144,7 +103,6 @@
 
       <div class="sidebar-profile">
         <div class="profile-avatar" id="profileAvatar">U</div>
-
         <div class="profile-info">
           <strong id="profileName">کارن</strong>
           <small>منظم حساب</small>
@@ -154,144 +112,65 @@
       <div class="sidebar-heading">اصلي برخه</div>
 
       <nav class="sidebar-nav">
-
-        <button class="nav-link active" data-page="dashboard">
-          <span>▦</span>
-          ډشبورډ
-        </button>
-
-        <button class="nav-link" data-page="services">
-          <span>▣</span>
-          ټول خدمات
-        </button>
-
-        <button class="nav-link" data-page="requests">
-          <span>☷</span>
-          غوښتنې
-        </button>
-
-        <button class="nav-link" data-page="favorites">
-          <span>♡</span>
-          زما خوښې
-        </button>
+        <button class="nav-link active" data-page="dashboard"><span>▦</span> ډشبورډ</button>
+        <button class="nav-link" data-page="services"><span>▣</span> ټول خدمات</button>
+        <button class="nav-link" data-page="requests"><span>☷</span> غوښتنې</button>
+        <button class="nav-link" data-page="favorites"><span>♡</span> زما خوښې</button>
 
         <div class="sidebar-heading">مدیریت</div>
 
-        <button class="nav-link" data-page="add-service">
-          <span>＋</span>
-          نوی خدمت
-        </button>
-
-        <button class="nav-link" data-page="reports">
-          <span>▥</span>
-          راپورونه
-        </button>
-
-        <button class="nav-link" data-page="admin">
-          <span>⚙</span>
-          مدیریت
-        </button>
-
-        <button class="nav-link" data-page="settings">
-          <span>☰</span>
-          تنظیمات
-        </button>
-
+        <button class="nav-link" data-page="add-service"><span>＋</span> نوی خدمت</button>
+        <button class="nav-link" data-page="reports"><span>▥</span> راپورونه</button>
+        <button class="nav-link" data-page="admin"><span>⚙</span> مدیریت</button>
+        <button class="nav-link" data-page="settings"><span>☰</span> تنظیمات</button>
       </nav>
 
       <div class="sidebar-bottom">
-
         <div class="sidebar-help">
           <span>💡</span>
           <strong>افغان ډیجیټل هب</strong>
           <small>ستاسو د ډیجیټل کارونو مرکز</small>
         </div>
 
-        <button
-          id="logoutBtn"
-          class="btn logout-button">
+        <button id="logoutBtn" class="btn logout-button">
           ⇥ له حساب څخه وتل
         </button>
-
       </div>
-
     </aside>
-
-
-    <!-- MAIN CONTENT -->
 
     <main class="main-content">
 
-      <!-- TOPBAR -->
-
       <header class="topbar">
-
         <div class="topbar-right">
-
-          <button id="menuBtn" class="icon-button">
-            ☰
-          </button>
-
+          <button id="menuBtn" class="icon-button" type="button">☰</button>
           <div>
             <h1 id="pageTitle">ډشبورډ</h1>
             <p id="pageSubtitle">ستاسو د کارونو لنډیز</p>
           </div>
-
         </div>
 
         <div class="topbar-left">
-
           <div class="date-display">
             <span>📅</span>
             <span id="todayDate"></span>
           </div>
-
-          <button
-            id="themeBtn"
-            class="icon-button"
-            title="د رنګ بدلول">
-            ☀
-          </button>
-
+          <button id="themeBtn" class="icon-button" type="button" title="د رنګ بدلول">☀</button>
         </div>
-
       </header>
-
-
-      <!-- PAGE CONTAINER -->
 
       <div class="content-area">
 
-
-        <!-- =================================
-             DASHBOARD
-        ================================== -->
-
+        <!-- DASHBOARD -->
         <section id="page-dashboard" class="page active">
-
           <div class="welcome-banner">
-
             <div>
               <span class="welcome-tag">ښه راغلاست</span>
-
               <h2>افغان ډیجیټل هب ته ښه راغلاست!</h2>
-
-              <p>
-                خپل خدمات، غوښتنې او ډیجیټل فعالیتونه
-                په یوه ځای کې مدیریت کړئ.
-              </p>
-
-              <button
-                class="btn primary"
-                data-goto="services">
-                خدمات وګورئ ←
-              </button>
+              <p>خپل خدمات، غوښتنې او ډیجیټل فعالیتونه په یوه ځای کې مدیریت کړئ.</p>
+              <button class="btn primary" type="button" data-goto="services">خدمات وګورئ ←</button>
             </div>
-
             <div class="welcome-art">🚀</div>
-
           </div>
-
 
           <div class="section-heading">
             <div>
@@ -300,746 +179,215 @@
             </div>
           </div>
 
-
           <div class="stats-grid">
-
-            <div class="stat-card">
-              <div class="stat-icon blue">▣</div>
-              <div>
-                <p>ټول خدمات</p>
-                <h2 id="statServices">0</h2>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon purple">☷</div>
-              <div>
-                <p>ټولې غوښتنې</p>
-                <h2 id="statRequests">0</h2>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon orange">◷</div>
-              <div>
-                <p>تر کار لاندې</p>
-                <h2 id="statPending">0</h2>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon green">✓</div>
-              <div>
-                <p>بشپړې شوې</p>
-                <h2 id="statCompleted">0</h2>
-              </div>
-            </div>
-
+            <div class="stat-card"><div class="stat-icon blue">▣</div><div><p>ټول خدمات</p><h2 id="statServices">0</h2></div></div>
+            <div class="stat-card"><div class="stat-icon purple">☷</div><div><p>ټولې غوښتنې</p><h2 id="statRequests">0</h2></div></div>
+            <div class="stat-card"><div class="stat-icon orange">◷</div><div><p>تر کار لاندې</p><h2 id="statPending">0</h2></div></div>
+            <div class="stat-card"><div class="stat-icon green">✓</div><div><p>بشپړې شوې</p><h2 id="statCompleted">0</h2></div></div>
           </div>
-
 
           <div class="dashboard-grid">
-
             <div class="panel">
-
               <div class="panel-header">
-                <div>
-                  <h3>وروستۍ غوښتنې</h3>
-                  <p>ستاسو وروستي ثبت شوي کارونه</p>
-                </div>
-
-                <button
-                  class="text-button"
-                  data-goto="requests">
-                  ټولې وګورئ
-                </button>
+                <div><h3>وروستۍ غوښتنې</h3><p>ستاسو وروستي ثبت شوي کارونه</p></div>
+                <button class="text-button" type="button" data-goto="requests">ټولې وګورئ</button>
               </div>
-
               <div class="table-wrap">
-
                 <table>
-                  <thead>
-                    <tr>
-                      <th>نوم</th>
-                      <th>خدمت</th>
-                      <th>حالت</th>
-                    </tr>
-                  </thead>
-
+                  <thead><tr><th>نوم</th><th>خدمت</th><th>حالت</th></tr></thead>
                   <tbody id="recentRequests"></tbody>
-
                 </table>
-
               </div>
-
-              <p id="recentEmpty" class="empty-state">
-                تر اوسه کومه غوښتنه نه ده ثبت شوې.
-              </p>
-
+              <p id="recentEmpty" class="empty-state">تر اوسه کومه غوښتنه نه ده ثبت شوې.</p>
             </div>
-
 
             <div class="panel quick-panel">
-
               <h3>چټک لاسرسی</h3>
-
-              <button class="quick-link" data-goto="services">
-                <span>🌐</span>
-                <div>
-                  <strong>خدمات وګورئ</strong>
-                  <small>ټول موجود خدمات</small>
-                </div>
-                <span>←</span>
-              </button>
-
-              <button class="quick-link" data-goto="add-service">
-                <span>➕</span>
-                <div>
-                  <strong>نوی خدمت اضافه کړئ</strong>
-                  <small>خپل خدمت ثبت کړئ</small>
-                </div>
-                <span>←</span>
-              </button>
-
-              <button class="quick-link" data-goto="reports">
-                <span>📊</span>
-                <div>
-                  <strong>راپورونه</strong>
-                  <small>د فعالیتونو معلومات</small>
-                </div>
-                <span>←</span>
-              </button>
-
+              <button class="quick-link" type="button" data-goto="services"><span>🌐</span><div><strong>خدمات وګورئ</strong><small>ټول موجود خدمات</small></div><span>←</span></button>
+              <button class="quick-link" type="button" data-goto="add-service"><span>➕</span><div><strong>نوی خدمت اضافه کړئ</strong><small>خپل خدمت ثبت کړئ</small></div><span>←</span></button>
+              <button class="quick-link" type="button" data-goto="reports"><span>📊</span><div><strong>راپورونه</strong><small>د فعالیتونو معلومات</small></div><span>←</span></button>
             </div>
-
           </div>
-
         </section>
 
-
-
-        <!-- =================================
-             SERVICES
-        ================================== -->
-
+        <!-- SERVICES -->
         <section id="page-services" class="page">
-
           <div class="section-heading">
-
-            <div>
-              <h2>زموږ ډیجیټل خدمات</h2>
-              <p>هغه خدمتونه پیدا کړئ چې ورته اړتیا لرئ.</p>
-            </div>
-
-            <button
-              class="btn primary"
-              data-goto="add-service">
-              ＋ نوی خدمت
-            </button>
-
+            <div><h2>زموږ ډیجیټل خدمات</h2><p>هغه خدمتونه پیدا کړئ چې ورته اړتیا لرئ.</p></div>
+            <button class="btn primary" type="button" data-goto="add-service">＋ نوی خدمت</button>
           </div>
-
-
           <div class="filter-bar">
-
-            <input
-              type="search"
-              id="serviceSearch"
-              placeholder="د خدمت نوم ولټوئ..."
-            >
-
+            <input type="search" id="serviceSearch" placeholder="د خدمت نوم ولټوئ...">
             <select id="serviceCategory">
-
               <option value="all">ټولې برخې</option>
-
               <option value="technology">ټکنالوژي</option>
-
               <option value="design">ډیزاین</option>
-
               <option value="education">زده کړه</option>
-
               <option value="documents">اسناد</option>
-
             </select>
-
           </div>
-
-
           <div id="servicesGrid" class="services-grid"></div>
-
-          <p id="servicesEmpty" class="empty-state hidden">
-            کوم خدمت پیدا نه شو.
-          </p>
-
+          <p id="servicesEmpty" class="empty-state hidden">کوم خدمت پیدا نه شو.</p>
         </section>
 
-
-
-        <!-- =================================
-             REQUESTS
-        ================================== -->
-
+        <!-- REQUESTS -->
         <section id="page-requests" class="page">
-
-          <div class="section-heading">
-
-            <div>
-              <h2>د خدماتو غوښتنې</h2>
-              <p>ټولې ثبت شوې غوښتنې مدیریت کړئ.</p>
-            </div>
-
-          </div>
-
-
+          <div class="section-heading"><div><h2>د خدماتو غوښتنې</h2><p>ټولې ثبت شوې غوښتنې مدیریت کړئ.</p></div></div>
           <div class="filter-bar">
-
-            <input
-              type="search"
-              id="requestSearch"
-              placeholder="د نوم، خدمت یا شمېرې لټون..."
-            >
-
+            <input type="search" id="requestSearch" placeholder="د نوم، خدمت یا شمېرې لټون...">
             <select id="requestFilter">
-
               <option value="all">ټولې غوښتنې</option>
-
               <option value="pending">تر کار لاندې</option>
-
               <option value="completed">بشپړې شوې</option>
-
               <option value="cancelled">لغوه شوې</option>
-
             </select>
-
           </div>
-
-
           <div class="panel">
-
             <div class="table-wrap">
-
               <table id="requestsTable">
-
-                <thead>
-                  <tr>
-                    <th>د مشتری نوم</th>
-                    <th>خدمت</th>
-                    <th>اړیکه</th>
-                    <th>اوسنی حالت</th>
-                    <th>حالت بدلول</th>
-                  </tr>
-                </thead>
-
+                <thead><tr><th>د مشتری نوم</th><th>خدمت</th><th>اړیکه</th><th>اوسنی حالت</th><th>حالت بدلول</th></tr></thead>
                 <tbody></tbody>
-
               </table>
-
             </div>
-
-            <p id="requestsEmpty" class="empty-state hidden">
-              تر اوسه کومه غوښتنه نشته.
-            </p>
-
+            <p id="requestsEmpty" class="empty-state hidden">تر اوسه کومه غوښتنه نشته.</p>
           </div>
-
         </section>
 
-
-
-        <!-- =================================
-             FAVORITES
-        ================================== -->
-
+        <!-- FAVORITES -->
         <section id="page-favorites" class="page">
-
-          <div class="section-heading">
-            <div>
-              <h2>زما خوښ شوي خدمات</h2>
-              <p>هغه خدمات چې ستوري یا زړه مو ورکړی وي.</p>
-            </div>
-          </div>
-
+          <div class="section-heading"><div><h2>زما خوښ شوي خدمات</h2><p>هغه خدمات چې ستوري یا زړه مو ورکړی وي.</p></div></div>
           <div id="favoritesGrid" class="services-grid"></div>
-
-          <p id="favoritesEmpty" class="empty-state hidden">
-            ستاسو د خوښو په لېست کې خدمت نشته.
-          </p>
-
+          <p id="favoritesEmpty" class="empty-state hidden">ستاسو د خوښو په لېست کې خدمت نشته.</p>
         </section>
 
-
-
-        <!-- =================================
-             ADD SERVICE
-        ================================== -->
-
+        <!-- ADD SERVICE -->
         <section id="page-add-service" class="page">
-
-          <div class="section-heading">
-            <div>
-              <h2>نوی خدمت اضافه کړئ</h2>
-              <p>خپل نوی ډیجیټل خدمت ثبت کړئ.</p>
-            </div>
-          </div>
-
-
+          <div class="section-heading"><div><h2>نوی خدمت اضافه کړئ</h2><p>خپل نوی ډیجیټل خدمت ثبت کړئ.</p></div></div>
           <div class="panel form-panel">
-
             <form id="serviceForm">
-
               <div class="form-grid">
-
-                <div class="form-group">
-                  <label for="serviceName">د خدمت نوم</label>
-
-                  <input
-                    type="text"
-                    id="serviceName"
-                    placeholder="د خدمت نوم ولیکئ"
-                    required
-                  >
-                </div>
-
-
-                <div class="form-group">
-                  <label for="serviceCategoryNew">د خدمت برخه</label>
-
-                  <select id="serviceCategoryNew">
-
-                    <option value="technology">ټکنالوژي</option>
-
-                    <option value="design">ډیزاین</option>
-
-                    <option value="education">زده کړه</option>
-
-                    <option value="documents">اسناد</option>
-
-                  </select>
-                </div>
-
-
-                <div class="form-group">
-                  <label for="servicePrice">بیه</label>
-
-                  <input
-                    type="text"
-                    id="servicePrice"
-                    placeholder="د توافق له مخې"
-                  >
-                </div>
-
-
-                <div class="form-group">
-                  <label for="serviceIcon">ایموجي یا نښه</label>
-
-                  <input
-                    type="text"
-                    id="serviceIcon"
-                    placeholder="🌐"
-                  >
-                </div>
-
-
-                <div class="form-group full-width">
-                  <label for="serviceDescription">د خدمت تشریح</label>
-
-                  <textarea
-                    id="serviceDescription"
-                    rows="5"
-                    placeholder="د خپل خدمت په اړه معلومات ولیکئ..."
-                    required
-                  ></textarea>
-                </div>
-
+                <div class="form-group"><label for="serviceName">د خدمت نوم</label><input type="text" id="serviceName" placeholder="د خدمت نوم ولیکئ" required></div>
+                <div class="form-group"><label for="serviceCategoryNew">د خدمت برخه</label><select id="serviceCategoryNew"><option value="technology">ټکنالوژي</option><option value="design">ډیزاین</option><option value="education">زده کړه</option><option value="documents">اسناد</option></select></div>
+                <div class="form-group"><label for="servicePrice">بیه</label><input type="text" id="servicePrice" placeholder="د توافق له مخې"></div>
+                <div class="form-group"><label for="serviceIcon">ایموجي یا نښه</label><input type="text" id="serviceIcon" placeholder="🌐"></div>
+                <div class="form-group full-width"><label for="serviceDescription">د خدمت تشریح</label><textarea id="serviceDescription" rows="5" placeholder="د خپل خدمت په اړه معلومات ولیکئ..." required></textarea></div>
               </div>
-
-              <button type="submit" class="btn primary">
-                ＋ خدمت ثبت کړئ
-              </button>
-
+              <button type="submit" class="btn primary">＋ خدمت ثبت کړئ</button>
               <p id="serviceMessage" class="form-message"></p>
-
             </form>
-
           </div>
-
         </section>
 
-
-
-        <!-- =================================
-             REPORTS
-        ================================== -->
-
+        <!-- REPORTS -->
         <section id="page-reports" class="page">
-
-          <div class="section-heading">
-            <div>
-              <h2>د فعالیتونو راپورونه</h2>
-              <p>د سیستم د فعالیتونو لنډیز.</p>
-            </div>
-          </div>
-
-
+          <div class="section-heading"><div><h2>د فعالیتونو راپورونه</h2><p>د سیستم د فعالیتونو لنډیز.</p></div></div>
           <div class="stats-grid">
-
-            <div class="stat-card">
-              <div class="stat-icon blue">▣</div>
-              <div>
-                <p>ټولې غوښتنې</p>
-                <h2 id="reportTotal">0</h2>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon orange">◷</div>
-              <div>
-                <p>نوې غوښتنې</p>
-                <h2 id="reportNew">0</h2>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon green">✓</div>
-              <div>
-                <p>بشپړې شوې</p>
-                <h2 id="reportDone">0</h2>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon purple">💰</div>
-              <div>
-                <p>مالي معلومات</p>
-                <h2 id="reportValue">—</h2>
-              </div>
-            </div>
-
+            <div class="stat-card"><div class="stat-icon blue">▣</div><div><p>ټولې غوښتنې</p><h2 id="reportTotal">0</h2></div></div>
+            <div class="stat-card"><div class="stat-icon orange">◷</div><div><p>نوې غوښتنې</p><h2 id="reportNew">0</h2></div></div>
+            <div class="stat-card"><div class="stat-icon green">✓</div><div><p>بشپړې شوې</p><h2 id="reportDone">0</h2></div></div>
+            <div class="stat-card"><div class="stat-icon purple">💰</div><div><p>مالي معلومات</p><h2 id="reportValue">—</h2></div></div>
           </div>
-
-
           <div class="panel">
-
-            <div class="panel-header">
-              <div>
-                <h3>د خدمتونو راپور</h3>
-                <p>د هر خدمت د غوښتنو شمېر</p>
-              </div>
-            </div>
-
+            <div class="panel-header"><div><h3>د خدمتونو راپور</h3><p>د هر خدمت د غوښتنو شمېر</p></div></div>
             <div id="reportBars" class="report-bars"></div>
-
           </div>
-
         </section>
 
-
-
-        <!-- =================================
-             ADMIN
-        ================================== -->
-
+        <!-- ADMIN -->
         <section id="page-admin" class="page">
-
-          <div class="section-heading">
-            <div>
-              <h2>د مدیریت مرکز</h2>
-              <p>د خدماتو او غوښتنو عمومي مدیریت.</p>
-            </div>
-
-            <span class="admin-badge">LOCAL DEMO</span>
-          </div>
-
-
+          <div class="section-heading"><div><h2>د مدیریت مرکز</h2><p>د خدماتو او غوښتنو عمومي مدیریت.</p></div><span class="admin-badge">LOCAL DEMO</span></div>
           <div class="stats-grid">
-
-            <div class="stat-card">
-              <div class="stat-icon blue">▣</div>
-              <div>
-                <p>ټول خدمات</p>
-                <h2 id="adminServices">0</h2>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon purple">☷</div>
-              <div>
-                <p>ټولې غوښتنې</p>
-                <h2 id="adminRequests">0</h2>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon green">✓</div>
-              <div>
-                <p>بشپړې شوې</p>
-                <h2 id="adminCompleted">0</h2>
-              </div>
-            </div>
-
-            <div class="stat-card">
-              <div class="stat-icon orange">💰</div>
-              <div>
-                <p>مالي معلومات</p>
-                <h2 id="adminRevenue">—</h2>
-              </div>
-            </div>
-
+            <div class="stat-card"><div class="stat-icon blue">▣</div><div><p>ټول خدمات</p><h2 id="adminServices">0</h2></div></div>
+            <div class="stat-card"><div class="stat-icon purple">☷</div><div><p>ټولې غوښتنې</p><h2 id="adminRequests">0</h2></div></div>
+            <div class="stat-card"><div class="stat-icon green">✓</div><div><p>بشپړې شوې</p><h2 id="adminCompleted">0</h2></div></div>
+            <div class="stat-card"><div class="stat-icon orange">💰</div><div><p>مالي معلومات</p><h2 id="adminRevenue">—</h2></div></div>
           </div>
-
-
           <div class="panel">
-
-            <div class="panel-header">
-              <div>
-                <h3>د خدماتو مدیریت</h3>
-                <p>خدمات وګورئ او غیرضروري خدمات حذف کړئ.</p>
-              </div>
-            </div>
-
+            <div class="panel-header"><div><h3>د خدماتو مدیریت</h3><p>خدمات وګورئ او غیرضروري خدمات حذف کړئ.</p></div></div>
             <div id="adminServicesList"></div>
-
           </div>
-
-          <p class="notice">
-            یادونه: دا د محلي ډیمو مدیریت برخه ده، لا تر اوسه
-            آنلاین او خوندي اداري صلاحیتونه نه لري.
-          </p>
-
+          <p class="notice">یادونه: دا د محلي ډیمو مدیریت برخه ده، لا تر اوسه آنلاین او خوندي اداري صلاحیتونه نه لري.</p>
         </section>
 
-
-
-        <!-- =================================
-             SETTINGS
-        ================================== -->
-
+        <!-- SETTINGS -->
         <section id="page-settings" class="page">
-
-          <div class="section-heading">
-            <div>
-              <h2>تنظیمات</h2>
-              <p>د خپل سیستم معلومات او بیک اپ تنظیم کړئ.</p>
-            </div>
-          </div>
-
-
+          <div class="section-heading"><div><h2>تنظیمات</h2><p>د خپل سیستم معلومات او بیک اپ تنظیم کړئ.</p></div></div>
           <div class="panel settings-panel">
-
             <h3>عمومي تنظیمات</h3>
-
-            <div class="form-group">
-
-              <label for="businessName">
-                د مرکز نوم
-              </label>
-
-              <input
-                type="text"
-                id="businessName"
-                placeholder="افغان ډیجیټل هب"
-              >
-
-            </div>
-
-
-            <div class="form-group">
-
-              <label for="languageSelect">
-                ژبه
-              </label>
-
-              <select id="languageSelect">
-
-                <option value="ps">پښتو</option>
-
-                <option value="fa">دري</option>
-
-                <option value="en">English</option>
-
-              </select>
-
-            </div>
-
-
-            <button
-              id="saveSettings"
-              class="btn primary">
-              تنظیمات خوندي کړئ
-            </button>
-
+            <div class="form-group"><label for="businessName">د مرکز نوم</label><input type="text" id="businessName" placeholder="افغان ډیجیټل هب"></div>
+            <div class="form-group"><label for="languageSelect">ژبه</label><select id="languageSelect"><option value="ps">پښتو</option><option value="fa">دري</option><option value="en">English</option></select></div>
+            <button id="saveSettings" class="btn primary" type="button">تنظیمات خوندي کړئ</button>
           </div>
-
-
           <div class="panel settings-panel">
-
             <h3>د معلوماتو بیک اپ</h3>
-
-            <p>
-              خپل معلومات د JSON فایل په بڼه ښکته کړئ
-              او وروسته یې بېرته وارد کړئ.
-            </p>
-
+            <p>خپل معلومات د JSON فایل په بڼه ښکته کړئ او وروسته یې بېرته وارد کړئ.</p>
             <div class="settings-actions">
-
-              <button
-                id="exportBtn"
-                class="btn primary">
-                ↓ Backup ښکته کول
-              </button>
-
-              <label class="btn secondary import-label">
-                ↑ Backup واردول
-                <input
-                  type="file"
-                  id="importFile"
-                  accept=".json,application/json"
-                  hidden
-                >
-              </label>
-
+              <button id="exportBtn" class="btn primary" type="button">↓ Backup ښکته کول</button>
+              <label class="btn secondary import-label">↑ Backup واردول<input type="file" id="importFile" accept=".json,application/json" hidden></label>
             </div>
-
           </div>
-
-
           <div class="panel danger-panel">
-
             <h3>د ډیمو معلوماتو بیا تنظیمول</h3>
-
-            <p>
-              دا کار به ستاسو محلي خدمات، غوښتنې او خوښې
-              پاکې کړي او اصلي ډیمو خدمات به بېرته جوړ کړي.
-            </p>
-
-            <button
-              id="resetData"
-              class="btn danger">
-              معلومات بیا تنظیم کړئ
-            </button>
-
+            <p>دا کار به ستاسو محلي خدمات، غوښتنې او خوښې پاکې کړي او اصلي ډیمو خدمات به بېرته جوړ کړي.</p>
+            <button id="resetData" class="btn danger" type="button">معلومات بیا تنظیم کړئ</button>
           </div>
-
         </section>
-
 
       </div>
 
-
-      <!-- FOOTER -->
-
       <footer class="main-footer">
-
-        <div>
-          <strong>Afghan Digital Hub</strong>
-          <span> | ستاسو د ډیجیټل کارونو مرکز</span>
-        </div>
-
-        <div>
-          © <span id="year"></span>
-          ټول حقوق خوندي دي.
-        </div>
-
+        <div><strong>Afghan Digital Hub</strong><span> | ستاسو د ډیجیټل کارونو مرکز</span></div>
+        <div>© <span id="year"></span> ټول حقوق خوندي دي.</div>
       </footer>
 
     </main>
-
   </div>
 
-
-
-  <!-- =================================
-       REQUEST MODAL
-  ================================== -->
-
+  <!-- REQUEST MODAL -->
   <div id="requestModal" class="modal">
-
     <div class="modal-content">
-
       <div class="modal-header">
-
-        <div>
-          <h2>د خدمت غوښتنه</h2>
-          <p id="modalServiceName"></p>
-        </div>
-
-        <button
-          id="closeModal"
-          class="icon-button"
-          type="button">
-          ✕
-        </button>
-
+        <div><h2>د خدمت غوښتنه</h2><p id="modalServiceName"></p></div>
+        <button id="closeModal" class="icon-button" type="button">✕</button>
       </div>
-
-
       <form id="requestForm">
-
-        <div class="form-group">
-
-          <label for="requestName">ستاسو نوم</label>
-
-          <input
-            type="text"
-            id="requestName"
-            placeholder="بشپړ نوم"
-            required
-          >
-
-        </div>
-
-
-        <div class="form-group">
-
-          <label for="requestPhone">د اړیکې شمېره</label>
-
-          <input
-            type="tel"
-            id="requestPhone"
-            placeholder="د ټیلیفون شمېره"
-            required
-          >
-
-        </div>
-
-
-        <div class="form-group">
-
-          <label for="requestDetails">نور معلومات</label>
-
-          <textarea
-            id="requestDetails"
-            rows="4"
-            placeholder="د خپلې غوښتنې په اړه معلومات..."
-          ></textarea>
-
-        </div>
-
-
-        <button
-          type="submit"
-          class="btn primary">
-          غوښتنه ثبت کړئ
-        </button>
-
+        <div class="form-group"><label for="requestName">ستاسو نوم</label><input type="text" id="requestName" placeholder="بشپړ نوم" required></div>
+        <div class="form-group"><label for="requestPhone">د اړیکې شمېره</label><input type="tel" id="requestPhone" placeholder="د ټیلیفون شمېره" required></div>
+        <div class="form-group"><label for="requestDetails">نور معلومات</label><textarea id="requestDetails" rows="4" placeholder="د خپلې غوښتنې په اړه معلومات..."></textarea></div>
+        <button type="submit" class="btn primary">غوښتنه ثبت کړئ</button>
         <p id="requestMessage" class="form-message"></p>
-
       </form>
-
     </div>
-
   </div>
 
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- SUPABASE LIBRARY -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- TOAST NOTIFICATION -->
+  <!-- MAIN APPLICATION -->
+  <script src="./script.js"></script>
 
-  <div id="toast" class="toast"></div>
-
-
-  <!-- JAVASCRIPT -->
-
-  <script src="script.js"></script>
+  <!-- PWA SERVICE WORKER -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js", {
+          scope: "./"
+        })
+        .then(function (registration) {
+          console.log(
+            "Afghan Digital Hub PWA ready:",
+            registration.scope
+          );
+        })
+        .catch(function (error) {
+          console.error("PWA registration failed:", error);
+        });
+      });
+    }
+  </script>
 
 </body>
 </html>

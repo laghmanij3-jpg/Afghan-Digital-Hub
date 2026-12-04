@@ -1,16 +1,17 @@
 
 {
+  "id": "./",
   "name": "Afghan Digital Hub",
-  "short_name": "ADH Hub",
-  "description": "د افغانستان ډیجیټلي خدماتو مرکز",
+  "short_name": "Afghan Hub",
+  "description": "د افغانستان ډیجیټلي خدمتونو مرکز",
   "lang": "ps",
   "dir": "rtl",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b1220",
-  "theme_color": "#0b1220",
+  "background_color": "#0b1425",
+  "theme_color": "#0b1425",
   "icons": [
     {
       "src": "./icon-192.png",
@@ -22,7 +23,7 @@
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

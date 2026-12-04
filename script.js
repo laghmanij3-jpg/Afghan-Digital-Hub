@@ -1,122 +1,52 @@
 
 "use strict";
 
-/* =========================================
+/* ==========================================
    AFGHAN DIGITAL HUB
-   Complete Offline JavaScript Edition
-========================================= */
+   Supabase Online Database + Authentication
+========================================== */
 
-const DB_KEY = "adh_offline_data_v2";
-const USERS_KEY = "adh_offline_users_v2";
-const SESSION_KEY = "adh_offline_session_v2";
-const THEME_KEY = "adh_offline_theme_v2";
-const SETTINGS_KEY = "adh_offline_settings_v2";
+/* 1. SUPABASE CONFIG */
 
-const $ = (id) => document.getElementById(id);
+const SUPABASE_URL = "https://ycwxldxnyjsyybwajxzw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8Vgmo0z6GgNStN-PFQri0w_b8Ro9Mjy";
 
-const starterServices = [
-  {
-    id: 1,
-    name: "د وېب‌سایټ جوړول",
-    category: "technology",
-    description: "د ښوونځیو، کاروبارونو او شخصي کارونو لپاره ساده او مسلکي وېب‌سایټونه.",
-    price: "د توافق له مخې",
-    icon: "🌐",
-    active: true
-  },
-  {
-    id: 2,
-    name: "ګرافیک ډیزاین",
-    category: "design",
-    description: "لوګو، پوسټر، کارتونه او د ټولنیزو رسنیو ډیزاینونه.",
-    price: "د توافق له مخې",
-    icon: "🎨",
-    active: true
-  },
-  {
-    id: 3,
-    name: "انګلیسي زده کړه",
-    category: "education",
-    description: "د انګلیسي ژبې د زده کړې او تمرین لپاره تعلیمي مرسته.",
-    price: "د توافق له مخې",
-    icon: "📚",
-    active: true
-  },
-  {
-    id: 4,
-    name: "د اسنادو جوړول",
-    category: "documents",
-    description: "CV، رسمي لیکونه، Word او PDF اسناد.",
-    price: "د توافق له مخې",
-    icon: "📄",
-    active: true
-  },
-  {
-    id: 5,
-    name: "کمپیوټر زده کړه",
-    category: "education",
-    description: "د کمپیوټر او اړینو پروګرامونو بنسټیزې زده کړې.",
-    price: "د توافق له مخې",
-    icon: "💻",
-    active: true
-  },
-  {
-    id: 6,
-    name: "د ښوونځي وېب‌سایټ",
-    category: "technology",
-    description: "د ښوونځیو لپاره د معلوماتو او خبرتیاوو وېب‌پاڼه.",
-    price: "د توافق له مخې",
-    icon: "🏫",
-    active: true
-  }
-];
+if (!window.supabase) {
+  throw new Error("Supabase library not loaded. Check index.html");
+}
 
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-/* =========================================
-   DATA STORAGE
-========================================= */
+/* 2. APP STATE */
+
+const $ = id => document.getElementById(id);
+
+const SETTINGS_KEY = "adh_settings_v3";
+const THEME_KEY = "adh_theme_v3";
+
+let currentUser = null;
+let authMode = "login";
+let currentPage = "dashboard";
+let selectedServiceId = null;
+let services = [];
+let requests = [];
+let favorites = [];
+
+let settings = readJSON(SETTINGS_KEY, {
+  theme: "dark",
+  language: "ps",
+  businessName: "Afghan Digital Hub"
+});
 
 function readJSON(key, fallback) {
   try {
-    const value = JSON.parse(localStorage.getItem(key));
-    return value ?? fallback;
+    return JSON.parse(localStorage.getItem(key)) || fallback;
   } catch {
     return fallback;
   }
-}
-
-let db = readJSON(DB_KEY, {
-  services: starterServices,
-  requests: [],
-  favorites: []
-});
-
-if (
-  !db ||
-  !Array.isArray(db.services) ||
-  !Array.isArray(db.requests) ||
-  !Array.isArray(db.favorites)
-) {
-  db = {
-    services: starterServices,
-    requests: [],
-    favorites: []
-  };
-}
-
-let settings = readJSON(SETTINGS_KEY, {
-  businessName: "افغان ډیجیټل هب",
-  language: "ps"
-});
-
-let currentUser = readJSON(SESSION_KEY, null);
-
-let registerMode = false;
-let selectedServiceId = null;
-
-
-function saveDB() {
-  localStorage.setItem(DB_KEY, JSON.stringify(db));
 }
 
 function saveSettings() {
@@ -124,60 +54,45 @@ function saveSettings() {
 }
 
 function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  }[c]));
+  })[char]);
 }
 
-
-/* =========================================
-   NOTIFICATIONS
-========================================= */
-
-function toast(message, type = "success") {
+function toast(message) {
   const el = $("toast");
-
   if (!el) return;
 
   el.textContent = message;
-
-  el.className =
-    "toast show" + (type === "error" ? " error" : "");
+  el.classList.add("show");
 
   clearTimeout(toast.timer);
-
-  toast.timer = setTimeout(() => {
-    el.className = "toast";
-  }, 2800);
+  toast.timer = setTimeout(() => el.classList.remove("show"), 3000);
 }
 
-function message(id, text, type = "success") {
+function setMessage(id, message, type = "") {
   const el = $(id);
-
   if (!el) return;
 
-  el.textContent = text;
-
-  el.className =
-    "form-message" + (type === "error" ? " error" : "");
+  el.textContent = message;
+  el.className = "form-message " + type;
 }
 
-
-/* =========================================
-   AUTHENTICATION
-========================================= */
-
-function getUsers() {
-  return readJSON(USERS_KEY, []);
+function showError(error, message) {
+  console.error(message, error);
+  toast(message + (error?.message ? " " + error.message : ""));
 }
 
-function setUsers(users) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+function formatDate(value) {
+  if (!value) return "";
+  return new Date(value).toLocaleDateString();
 }
+
+/* 3. AUTHENTICATION */
 
 function showAuth() {
   $("authScreen")?.classList.remove("hidden");
@@ -187,1218 +102,792 @@ function showAuth() {
 function showApp() {
   $("authScreen")?.classList.add("hidden");
   $("appShell")?.classList.remove("hidden");
-
   updateProfile();
-  renderAll();
-  showPage("dashboard");
+  showPage(currentPage);
+  loadOnlineData();
 }
 
 function updateProfile() {
-  if (!currentUser) return;
+  const name =
+    currentUser?.user_metadata?.full_name ||
+    currentUser?.email ||
+    "کارن";
 
-  if ($("profileName")) {
-    $("profileName").textContent =
-      currentUser.name || "کارن";
-  }
-
+  if ($("profileName")) $("profileName").textContent = name;
   if ($("profileAvatar")) {
-    $("profileAvatar").textContent =
-      (currentUser.name || "U").trim().charAt(0).toUpperCase();
+    $("profileAvatar").textContent = name.charAt(0).toUpperCase();
   }
 }
 
-function switchAuthMode() {
-  registerMode = !registerMode;
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === "signup";
 
-  $("authTitle").textContent = registerMode
-    ? "نوی حساب جوړ کړئ"
-    : "بېرته ښه راغلاست!";
+  if ($("authTitle")) {
+    $("authTitle").textContent = signup ? "نوی حساب جوړ کړئ" : "بېرته ښه راغلاست!";
+  }
+  if ($("authSubtitle")) {
+    $("authSubtitle").textContent = signup
+      ? "خپل معلومات ولیکئ او حساب جوړ کړئ"
+      : "خپل حساب ته ننوتل";
+  }
+  if ($("authSubmit")) {
+    $("authSubmit").textContent = signup ? "حساب جوړول" : "ننوتل";
+  }
+  if ($("authSwitchText")) {
+    $("authSwitchText").textContent = signup ? "حساب لرئ؟" : "حساب نه لرئ؟";
+  }
+  if ($("authSwitchButton")) {
+    $("authSwitchButton").textContent = signup ? "ننوتل" : "نوی حساب جوړ کړئ";
+  }
 
-  $("authSubtitle").textContent = registerMode
-    ? "خپل معلومات ولیکئ او حساب جوړ کړئ"
-    : "خپل حساب ته ننوځئ";
+  $("nameLabel")?.classList.toggle("hidden", !signup);
 
-  $("nameLabel")?.classList.toggle("hidden", !registerMode);
+  if ($("authPassword")) {
+    $("authPassword").autocomplete = signup ? "new-password" : "current-password";
+  }
 
-  $("authName").required = registerMode;
-
-  $("authPassword").autocomplete = registerMode
-    ? "new-password"
-    : "current-password";
-
-  $("authSubmit").textContent = registerMode
-    ? "حساب جوړول"
-    : "ننوتل";
-
-  $("authSwitchText").textContent = registerMode
-    ? "مخکې حساب لرئ؟"
-    : "حساب نه لرئ؟";
-
-  $("authSwitchButton").textContent = registerMode
-    ? "ننوتل"
-    : "نوی حساب جوړ کړئ";
-
-  message("authMessage", "");
+  setMessage("authMessage", "");
 }
 
-function authSubmit(event) {
+async function handleAuth(event) {
   event.preventDefault();
 
-  const name = $("authName").value.trim();
-  const email = $("authEmail").value.trim().toLowerCase();
-  const password = $("authPassword").value;
+  const email = $("authEmail")?.value.trim();
+  const password = $("authPassword")?.value;
+  const fullName = $("authName")?.value.trim();
 
-  if (
-    !email ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-  ) {
-    message(
-      "authMessage",
-      "مهرباني وکړئ سم ایمیل ولیکئ.",
-      "error"
-    );
+  if (!email || !password) {
+    setMessage("authMessage", "ایمیل او پاسورډ ولیکئ.", "error");
     return;
   }
 
   if (password.length < 6) {
-    message(
-      "authMessage",
-      "پاسورډ باید لږ تر لږه ۶ توري ولري.",
-      "error"
-    );
+    setMessage("authMessage", "پاسورډ باید لږ تر لږه ۶ توري ولري.", "error");
     return;
   }
 
-  const users = getUsers();
+  if (authMode === "signup" && !fullName) {
+    setMessage("authMessage", "خپل بشپړ نوم ولیکئ.", "error");
+    return;
+  }
 
-  if (registerMode) {
-    if (name.length < 2) {
-      message(
-        "authMessage",
-        "خپل بشپړ نوم ولیکئ.",
-        "error"
-      );
-      return;
+  const button = $("authSubmit");
+  button.disabled = true;
+  button.textContent = "مهرباني وکړئ...";
+
+  try {
+    let result;
+
+    if (authMode === "signup") {
+      result = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName } }
+      });
+    } else {
+      result = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
     }
 
-    if (users.some(user => user.email === email)) {
-      message(
+    if (result.error) throw result.error;
+
+    if (result.data.session) {
+      currentUser = result.data.user;
+      showApp();
+      toast("حساب ته بریالی ننوتل!");
+    } else {
+      setMessage(
         "authMessage",
-        "دا ایمیل مخکې ثبت شوی دی.",
-        "error"
+        "حساب جوړ شو. خپل ایمیل تایید کړئ، بیا ننوتل وکړئ.",
+        "success"
       );
-      return;
     }
-
-    // محلي ډیمو: دا د حقیقي آنلاین حسابونو لپاره خوندي نه دی.
-    const user = {
-      id: Date.now(),
-      name,
-      email,
-      password
-    };
-
-    users.push(user);
-    setUsers(users);
-
-    loginUser(user);
-
-    toast("حساب په دې براوزر کې جوړ شو.");
-
-  } else {
-
-    const user = users.find(
-      u => u.email === email && u.password === password
-    );
-
-    if (!user) {
-      message(
-        "authMessage",
-        "ایمیل یا پاسورډ ناسم دی. که حساب نه لرئ، نوی حساب جوړ کړئ.",
-        "error"
-      );
-      return;
-    }
-
-    loginUser(user);
-
-    toast("په بریالیتوب ننوتل.");
+  } catch (error) {
+    setMessage("authMessage", error.message || "د حساب ستونزه رامنځته شوه.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = authMode === "signup" ? "حساب جوړول" : "ننوتل";
   }
 }
 
-function loginUser(user) {
-  currentUser = {
-    id: user.id,
-    name: user.name,
-    email: user.email
-  };
+async function resetPassword() {
+  const email = $("authEmail")?.value.trim();
 
-  localStorage.setItem(
-    SESSION_KEY,
-    JSON.stringify(currentUser)
-  );
+  if (!email) {
+    setMessage("authMessage", "لومړی خپل ایمیل ولیکئ.", "error");
+    return;
+  }
 
-  $("authForm").reset();
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname
+    });
 
-  registerMode = false;
-
-  showApp();
+    if (error) throw error;
+    setMessage("authMessage", "د پاسورډ بدلولو لینک مو ایمیل ته ولېږل شو.", "success");
+  } catch (error) {
+    setMessage("authMessage", error.message, "error");
+  }
 }
 
-function logout() {
-  localStorage.removeItem(SESSION_KEY);
+async function logout() {
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
 
-  currentUser = null;
-
-  showAuth();
-
-  toast("له حساب څخه ووتل.");
+    currentUser = null;
+    services = [];
+    requests = [];
+    favorites = [];
+    showAuth();
+    toast("له حساب څخه ووتلئ.");
+  } catch (error) {
+    showError(error, "وتل بریالي نه شول.");
+  }
 }
 
+/* 4. ONLINE DATABASE */
 
-/* =========================================
-   PAGE NAVIGATION
-========================================= */
+async function loadOnlineData() {
+  if (!currentUser) return;
 
-const pageTitles = {
-  dashboard: "ډشبورډ",
-  services: "خدمات",
-  requests: "غوښتنې",
-  favorites: "زما خوښې",
-  "add-service": "نوی خدمت",
-  reports: "راپورونه",
-  admin: "مدیریت",
-  settings: "تنظیمات"
+  try {
+    const [serviceResult, requestResult, favoriteResult] = await Promise.all([
+      supabaseClient.from("services").select("*").order("created_at", { ascending: false }),
+      supabaseClient.from("requests").select("*").order("created_at", { ascending: false }),
+      supabaseClient.from("favorites").select("service_id")
+    ]);
+
+    if (serviceResult.error) throw serviceResult.error;
+    if (requestResult.error) throw requestResult.error;
+    if (favoriteResult.error) throw favoriteResult.error;
+
+    services = serviceResult.data || [];
+    requests = requestResult.data || [];
+    favorites = (favoriteResult.data || []).map(item => item.service_id);
+
+    renderAll();
+    console.log("Online data loaded successfully.");
+  } catch (error) {
+    showError(error, "د آنلاین معلوماتو لوستل ناکام شول.");
+  }
+}
+
+/* 5. NAVIGATION */
+
+const pageInformation = {
+  dashboard: { title: "ډشبورډ", subtitle: "ستاسو د کارونو لنډیز" },
+  services: { title: "ټول خدمات", subtitle: "زموږ ډیجیټل خدمات وګورئ" },
+  requests: { title: "غوښتنې", subtitle: "د خدماتو غوښتنې مدیریت کړئ" },
+  favorites: { title: "زما خوښې", subtitle: "ستاسو خوښ شوي خدمات" },
+  "add-service": { title: "نوی خدمت", subtitle: "خپل خدمت ثبت کړئ" },
+  reports: { title: "راپورونه", subtitle: "د فعالیتونو راپورونه" },
+  admin: { title: "مدیریت", subtitle: "د سیستم مدیریت" },
+  settings: { title: "تنظیمات", subtitle: "د سیستم تنظیمات" }
 };
 
 function showPage(page) {
+  if (!pageInformation[page]) return;
 
-  document.querySelectorAll(".page").forEach(p => {
-    p.classList.remove("active");
-  });
+  currentPage = page;
 
-  document.querySelectorAll(".nav-link[data-page]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === page
-    );
-  });
-
+  document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
   $("page-" + page)?.classList.add("active");
 
-  $("pageTitle").textContent =
-    pageTitles[page] || "ډشبورډ";
+  document.querySelectorAll("[data-page]").forEach(el => {
+    el.classList.toggle("active", el.dataset.page === page);
+  });
 
-  $("pageSubtitle").textContent =
-    page === "dashboard"
-      ? "ستاسو د کارونو لنډیز"
-      : "د افغان ډیجیټل هب مدیریت";
+  if ($("pageTitle")) $("pageTitle").textContent = pageInformation[page].title;
+  if ($("pageSubtitle")) $("pageSubtitle").textContent = pageInformation[page].subtitle;
 
   $("sidebar")?.classList.remove("open");
-
-  if (page === "admin") {
-    renderAdmin();
-  }
-
-  if (page === "reports") {
-    renderReports();
-  }
+  renderAll();
 }
 
+/* 6. SERVICES */
 
-/* =========================================
-   SERVICES
-========================================= */
-
-function renderServices() {
-
-  const root = $("servicesGrid");
-
-  if (!root) return;
-
-  const q = ($("serviceSearch")?.value || "")
-    .trim()
-    .toLowerCase();
-
-  const cat = $("serviceCategory")?.value || "all";
-
-  const items = db.services.filter(service =>
-    service.active !== false &&
-    (cat === "all" || service.category === cat) &&
-    (
-      service.name.toLowerCase().includes(q) ||
-      service.description.toLowerCase().includes(q)
-    )
-  );
-
-  root.innerHTML = items.map(serviceCard).join("");
-
-  $("servicesEmpty")?.classList.toggle(
-    "hidden",
-    items.length > 0
-  );
+function categoryName(category) {
+  return ({
+    technology: "ټکنالوژي",
+    design: "ډیزاین",
+    education: "زده کړه",
+    documents: "اسناد"
+  })[category] || category || "";
 }
 
 function serviceCard(service) {
-
-  const fav = db.favorites.includes(service.id);
+  const isFavorite = favorites.includes(service.id);
+  const price = Number(service.price) > 0
+    ? Number(service.price).toLocaleString()
+    : "د توافق له مخې";
 
   return `
     <article class="service-card">
-
-      <div class="service-icon">
-        ${escapeHTML(service.icon || "⭐")}
+      <div class="service-card-top">
+        <div class="service-icon">${escapeHTML(service.icon || "✨")}</div>
+        <button class="favorite-button" data-action="favorite"
+          data-id="${escapeHTML(service.id)}" type="button">
+          ${isFavorite ? "♥" : "♡"}
+        </button>
       </div>
-
+      <span class="service-category">${escapeHTML(categoryName(service.category))}</span>
       <h3>${escapeHTML(service.name)}</h3>
-
       <p>${escapeHTML(service.description)}</p>
-
-      <div class="service-price">
-        ${escapeHTML(service.price || "د توافق له مخې")}
+      <div class="service-card-bottom">
+        <span>${escapeHTML(price)}</span>
+        <button class="btn primary" data-action="request"
+          data-id="${escapeHTML(service.id)}" type="button">غوښتنه</button>
       </div>
-
-      <div class="service-actions">
-
-        <button
-          class="btn primary request-service"
-          data-id="${service.id}">
-          غوښتنه وکړئ
-        </button>
-
-        <button
-          class="favorite-btn ${fav ? "active" : ""}"
-          data-favorite="${service.id}"
-          aria-label="خوښې">
-          ${fav ? "♥" : "♡"}
-        </button>
-
-      </div>
-
     </article>
   `;
 }
 
-function addService(event) {
+function renderServices() {
+  const container = $("servicesGrid");
+  if (!container) return;
 
-  event.preventDefault();
+  const query = ($("serviceSearch")?.value || "").toLowerCase().trim();
+  const category = $("serviceCategory")?.value || "all";
 
-  const name = $("serviceName").value.trim();
+  const results = services.filter(service => {
+    const matchesText =
+      (service.name || "").toLowerCase().includes(query) ||
+      (service.description || "").toLowerCase().includes(query);
 
-  const description =
-    $("serviceDescription").value.trim();
-
-  if (!name || !description) {
-    message(
-      "serviceMessage",
-      "د خدمت نوم او تشریح اړین دي.",
-      "error"
-    );
-    return;
-  }
-
-  db.services.push({
-    id: Date.now(),
-    name,
-    description,
-    category: $("serviceCategoryNew").value,
-    price: $("servicePrice").value.trim() || "د توافق له مخې",
-    icon: $("serviceIcon").value.trim() || "⭐",
-    active: true
+    return matchesText && (category === "all" || service.category === category);
   });
 
-  saveDB();
-
-  $("serviceForm").reset();
-
-  message("serviceMessage", "خدمت اضافه شو.");
-
-  renderAll();
-
-  toast("نوی خدمت ثبت شو.");
+  container.innerHTML = results.map(serviceCard).join("");
+  $("servicesEmpty")?.classList.toggle("hidden", results.length > 0);
 }
 
+async function addService(event) {
+  event.preventDefault();
+  if (!currentUser) return toast("لومړی خپل حساب ته ننوځئ.");
 
-/* =========================================
-   FAVORITES
-========================================= */
+  const name = $("serviceName")?.value.trim();
+  const category = $("serviceCategoryNew")?.value;
+  const priceText = $("servicePrice")?.value.trim();
+  const icon = $("serviceIcon")?.value.trim() || "✨";
+  const description = $("serviceDescription")?.value.trim();
 
-function toggleFavorite(id) {
-
-  id = Number(id);
-
-  if (db.favorites.includes(id)) {
-
-    db.favorites = db.favorites.filter(
-      x => x !== id
-    );
-
-  } else {
-
-    db.favorites.push(id);
+  if (!name || !description) {
+    return setMessage("serviceMessage", "د خدمت نوم او تشریح ولیکئ.", "error");
   }
 
-  saveDB();
+  const price = Number(priceText) || 0;
 
-  renderServices();
-  renderFavorites();
+  try {
+    const { error } = await supabaseClient.from("services").insert({
+      user_id: currentUser.id,
+      name,
+      category,
+      price,
+      icon,
+      description
+    });
 
-  toast("د خوښو لېست تازه شو.");
+    if (error) throw error;
+
+    $("serviceForm")?.reset();
+    setMessage("serviceMessage", "خدمت آنلاین ثبت شو!", "success");
+    await loadOnlineData();
+    toast("خدمت آنلاین اضافه شو!");
+  } catch (error) {
+    showError(error, "خدمت ثبت نه شو.");
+  }
+}
+
+/* 7. FAVORITES */
+
+async function toggleFavorite(id) {
+  if (!currentUser) return toast("لومړی خپل حساب ته ننوځئ.");
+
+  try {
+    if (favorites.includes(id)) {
+      const { error } = await supabaseClient
+        .from("favorites")
+        .delete()
+        .eq("user_id", currentUser.id)
+        .eq("service_id", id);
+
+      if (error) throw error;
+      toast("له خوښو څخه لرې شو.");
+    } else {
+      const { error } = await supabaseClient.from("favorites").insert({
+        user_id: currentUser.id,
+        service_id: id
+      });
+
+      if (error) throw error;
+      toast("خوښو ته اضافه شو.");
+    }
+
+    await loadOnlineData();
+  } catch (error) {
+    showError(error, "د خوښې بدلول ناکام شول.");
+  }
 }
 
 function renderFavorites() {
+  const container = $("favoritesGrid");
+  if (!container) return;
 
-  const root = $("favoritesGrid");
-
-  if (!root) return;
-
-  const items = db.services.filter(service =>
-    db.favorites.includes(service.id)
-  );
-
-  root.innerHTML = items.map(serviceCard).join("");
-
-  $("favoritesEmpty")?.classList.toggle(
-    "hidden",
-    items.length > 0
-  );
+  const items = services.filter(service => favorites.includes(service.id));
+  container.innerHTML = items.map(serviceCard).join("");
+  $("favoritesEmpty")?.classList.toggle("hidden", items.length > 0);
 }
 
-
-/* =========================================
-   REQUEST MODAL
-========================================= */
+/* 8. CUSTOMER REQUESTS */
 
 function openRequest(id) {
-
-  const service = db.services.find(
-    s => s.id === Number(id)
-  );
-
+  const service = services.find(item => item.id === id);
   if (!service) return;
 
-  selectedServiceId = service.id;
+  selectedServiceId = id;
+  if ($("modalServiceName")) $("modalServiceName").textContent = service.name;
+  if ($("requestName")) {
+    $("requestName").value = currentUser?.user_metadata?.full_name || "";
+  }
 
-  $("modalServiceName").textContent = service.name;
+  $("requestForm")?.reset();
 
-  message("requestMessage", "");
+  if ($("requestName")) {
+    $("requestName").value = currentUser?.user_metadata?.full_name || "";
+  }
 
-  $("requestModal").classList.add("open");
+  $("requestModal")?.classList.add("show");
+  setMessage("requestMessage", "");
 }
 
 function closeRequest() {
-
-  $("requestModal")?.classList.remove("open");
-
+  $("requestModal")?.classList.remove("show");
   selectedServiceId = null;
 }
 
-function submitRequest(event) {
-
+async function submitRequest(event) {
   event.preventDefault();
 
-  if (!selectedServiceId) return;
+  if (!currentUser) return toast("لومړی خپل حساب ته ننوځئ.");
 
-  const customerName =
-    $("requestName").value.trim();
+  const service = services.find(item => item.id === selectedServiceId);
+  if (!service) return toast("خدمت مو نه دی ټاکلی.");
 
-  const phone =
-    $("requestPhone").value.trim();
+  const name = $("requestName")?.value.trim();
+  const phone = $("requestPhone")?.value.trim();
+  const details = $("requestDetails")?.value.trim();
 
-  if (!customerName || !phone) {
-    message(
-      "requestMessage",
-      "نوم او د اړیکې شمېره ولیکئ.",
-      "error"
-    );
-    return;
+  if (!name || !phone) {
+    return setMessage("requestMessage", "نوم او د اړیکې شمېره ولیکئ.", "error");
   }
 
-  const service = db.services.find(
-    s => s.id === selectedServiceId
-  );
+  try {
+    const { error } = await supabaseClient.from("requests").insert({
+      user_id: currentUser.id,
+      owner_id: service.user_id,
+      service_id: service.id,
+      service_name: service.name,
+      customer_name: name,
+      phone,
+      details,
+      status: "pending"
+    });
 
-  if (!service) return;
+    if (error) throw error;
 
-  db.requests.push({
-
-    id: Date.now(),
-
-    serviceId: service.id,
-
-    serviceName: service.name,
-
-    customerName,
-
-    phone,
-
-    details: $("requestDetails").value.trim(),
-
-    status: "pending",
-
-    date: new Date().toISOString()
-
-  });
-
-  saveDB();
-
-  $("requestForm").reset();
-
-  closeRequest();
-
-  renderAll();
-
-  toast("غوښتنه ثبت شوه.");
+    closeRequest();
+    $("requestForm")?.reset();
+    await loadOnlineData();
+    toast("ستاسو غوښتنه آنلاین ثبت شوه!");
+  } catch (error) {
+    showError(error, "غوښتنه ثبت نه شوه.");
+  }
 }
 
+/* 9. REQUEST LIST AND STATUS */
 
-/* =========================================
-   REQUEST MANAGEMENT
-========================================= */
-
-function statusLabel(status) {
-
-  if (status === "completed") {
-    return "بشپړ شوی";
-  }
-
-  if (status === "cancelled") {
-    return "لغوه شوی";
-  }
-
-  return "تر کار لاندې";
+function statusText(status) {
+  return ({
+    pending: "تر کار لاندې",
+    completed: "بشپړه شوې",
+    cancelled: "لغوه شوې"
+  })[status] || status;
 }
 
 function renderRequests() {
+  const tbody = $("requestsTable")?.querySelector("tbody");
+  if (!tbody) return;
 
-  const root = $("requestsTable");
-
-  if (!root) return;
-
-  const q = ($("requestSearch")?.value || "")
-    .toLowerCase()
-    .trim();
-
+  const query = ($("requestSearch")?.value || "").toLowerCase().trim();
   const filter = $("requestFilter")?.value || "all";
 
-  const items = db.requests.filter(request => {
+  const results = requests.filter(request => {
+    const serviceName = request.service_name ||
+      services.find(item => item.id === request.service_id)?.name || "";
 
-    const matchesFilter =
-      filter === "all" || request.status === filter;
+    const matchesText =
+      (request.customer_name || "").toLowerCase().includes(query) ||
+      (request.phone || "").toLowerCase().includes(query) ||
+      serviceName.toLowerCase().includes(query);
 
-    const matchesSearch = [
-      request.customerName,
-      request.serviceName,
-      request.phone
-    ].some(value =>
-      String(value || "").toLowerCase().includes(q)
-    );
-
-    return matchesFilter && matchesSearch;
+    return matchesText && (filter === "all" || request.status === filter);
   });
 
-  root.innerHTML = items.map(request => `
+  tbody.innerHTML = results.map(request => {
+    const isOwner = request.owner_id === currentUser?.id;
 
-    <tr>
+    return `
+      <tr>
+        <td>${escapeHTML(request.customer_name)}</td>
+        <td>${escapeHTML(request.service_name || "خدمت")}</td>
+        <td>${escapeHTML(request.phone)}</td>
+        <td>
+          <span class="status-badge ${escapeHTML(request.status)}">
+            ${escapeHTML(statusText(request.status))}
+          </span>
+        </td>
+        <td>
+          ${isOwner ? `
+            <select data-action="status" data-id="${escapeHTML(request.id)}">
+              <option value="pending" ${request.status === "pending" ? "selected" : ""}>تر کار لاندې</option>
+              <option value="completed" ${request.status === "completed" ? "selected" : ""}>بشپړه شوې</option>
+              <option value="cancelled" ${request.status === "cancelled" ? "selected" : ""}>لغوه شوې</option>
+            </select>
+          ` : escapeHTML(formatDate(request.created_at))}
+        </td>
+      </tr>
+    `;
+  }).join("");
 
-      <td>${escapeHTML(request.customerName)}</td>
-
-      <td>${escapeHTML(request.serviceName)}</td>
-
-      <td>${escapeHTML(request.phone)}</td>
-
-      <td>${statusLabel(request.status)}</td>
-
-      <td>
-
-        <select
-          class="status-select"
-          data-status="${request.id}">
-
-          <option value="pending"
-            ${request.status === "pending" ? "selected" : ""}>
-            تر کار لاندې
-          </option>
-
-          <option value="completed"
-            ${request.status === "completed" ? "selected" : ""}>
-            بشپړ شوی
-          </option>
-
-          <option value="cancelled"
-            ${request.status === "cancelled" ? "selected" : ""}>
-            لغوه شوی
-          </option>
-
-        </select>
-
-      </td>
-
-    </tr>
-
-  `).join("");
-
-  $("requestsEmpty")?.classList.toggle(
-    "hidden",
-    items.length > 0
-  );
+  $("requestsEmpty")?.classList.toggle("hidden", results.length > 0);
 }
 
-function changeStatus(id, status) {
+async function changeRequestStatus(id, status) {
+  if (!["pending", "completed", "cancelled"].includes(status)) return;
 
-  const request = db.requests.find(
-    r => r.id === Number(id)
-  );
+  try {
+    const { error } = await supabaseClient
+      .from("requests")
+      .update({ status })
+      .eq("id", id)
+      .eq("owner_id", currentUser.id);
 
-  if (!request) return;
+    if (error) throw error;
 
-  request.status = status;
-
-  saveDB();
-
-  renderAll();
-
-  toast("د غوښتنې حالت بدل شو.");
+    await loadOnlineData();
+    toast("د غوښتنې حالت بدل شو.");
+  } catch (error) {
+    showError(error, "د غوښتنې حالت بدل نه شو.");
+  }
 }
 
-
-/* =========================================
-   DASHBOARD
-========================================= */
+/* 10. DASHBOARD */
 
 function renderDashboard() {
+  const pending = requests.filter(r => r.status === "pending").length;
+  const completed = requests.filter(r => r.status === "completed").length;
 
-  const pending = db.requests.filter(
-    r => r.status === "pending"
-  ).length;
+  if ($("statServices")) $("statServices").textContent = services.length;
+  if ($("statRequests")) $("statRequests").textContent = requests.length;
+  if ($("statPending")) $("statPending").textContent = pending;
+  if ($("statCompleted")) $("statCompleted").textContent = completed;
 
-  const done = db.requests.filter(
-    r => r.status === "completed"
-  ).length;
+  const recent = [...requests]
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .slice(0, 5);
 
-  $("statServices").textContent =
-    db.services.filter(s => s.active !== false).length;
-
-  $("statRequests").textContent =
-    db.requests.length;
-
-  $("statPending").textContent = pending;
-
-  $("statCompleted").textContent = done;
-
-  const recent = [...db.requests]
-    .slice(-5)
-    .reverse();
-
-  $("recentRequests").innerHTML =
-    recent.map(request => `
-
+  if ($("recentRequests")) {
+    $("recentRequests").innerHTML = recent.map(request => `
       <tr>
-
-        <td>${escapeHTML(request.customerName)}</td>
-
-        <td>${escapeHTML(request.serviceName)}</td>
-
-        <td>${statusLabel(request.status)}</td>
-
+        <td>${escapeHTML(request.customer_name)}</td>
+        <td>${escapeHTML(request.service_name || "خدمت")}</td>
+        <td>${escapeHTML(statusText(request.status))}</td>
       </tr>
-
     `).join("");
-
-  $("recentEmpty")?.classList.toggle(
-    "hidden",
-    recent.length > 0
-  );
-}
-
-
-/* =========================================
-   REPORTS
-========================================= */
-
-function renderReports() {
-
-  const total = db.requests.length;
-
-  const done = db.requests.filter(
-    r => r.status === "completed"
-  ).length;
-
-  const pending = db.requests.filter(
-    r => r.status === "pending"
-  ).length;
-
-  $("reportTotal").textContent = total;
-
-  $("reportNew").textContent = pending;
-
-  $("reportDone").textContent = done;
-
-  $("reportValue").textContent = "—";
-
-  $("reportBars").innerHTML =
-    db.services.map(service => {
-
-      const count = db.requests.filter(
-        r => r.serviceId === service.id
-      ).length;
-
-      const width = total
-        ? Math.round((count / total) * 100)
-        : 0;
-
-      return `
-
-        <div class="report-bar-row">
-
-          <span>${escapeHTML(service.name)}</span>
-
-          <div class="report-bar">
-
-            <div
-              class="report-bar-fill"
-              style="width:${width}%">
-            </div>
-
-          </div>
-
-          <strong>${count}</strong>
-
-        </div>
-
-      `;
-
-    }).join("");
-}
-
-
-/* =========================================
-   ADMIN PANEL
-========================================= */
-
-function renderAdmin() {
-
-  $("adminServices").textContent =
-    db.services.length;
-
-  $("adminRequests").textContent =
-    db.requests.length;
-
-  $("adminCompleted").textContent =
-    db.requests.filter(
-      r => r.status === "completed"
-    ).length;
-
-  $("adminServicesList").innerHTML =
-    db.services.map(service => `
-
-      <div class="admin-service-row">
-
-        <span>
-          ${escapeHTML(service.icon)}
-          ${escapeHTML(service.name)}
-        </span>
-
-        <button
-          class="btn danger delete-service"
-          data-delete="${service.id}"
-          type="button">
-          ړنګول
-        </button>
-
-      </div>
-
-    `).join("");
-}
-
-function deleteService(id) {
-
-  const service = db.services.find(
-    s => s.id === Number(id)
-  );
-
-  if (!service) return;
-
-  if (!confirm(
-    `ایا د "${service.name}" خدمت ړنګول غواړئ؟`
-  )) {
-    return;
   }
 
-  db.services = db.services.filter(
-    s => s.id !== Number(id)
-  );
-
-  db.favorites = db.favorites.filter(
-    x => x !== Number(id)
-  );
-
-  saveDB();
-
-  renderAll();
-
-  toast("خدمت ړنګ شو.");
+  $("recentEmpty")?.classList.toggle("hidden", recent.length > 0);
 }
 
+/* 11. REPORTS */
 
-/* =========================================
-   SETTINGS
-========================================= */
+function renderReports() {
+  const pending = requests.filter(r => r.status === "pending").length;
+  const completed = requests.filter(r => r.status === "completed").length;
+
+  if ($("reportTotal")) $("reportTotal").textContent = requests.length;
+  if ($("reportNew")) $("reportNew").textContent = pending;
+  if ($("reportDone")) $("reportDone").textContent = completed;
+  if ($("reportValue")) $("reportValue").textContent = "—";
+
+  const bars = $("reportBars");
+  if (!bars) return;
+
+  bars.innerHTML = services.map(service => {
+    const count = requests.filter(r => r.service_id === service.id).length;
+    const width = requests.length ? Math.round(count / requests.length * 100) : 0;
+
+    return `
+      <div class="report-bar-item">
+        <div class="report-bar-info">
+          <span>${escapeHTML(service.name)}</span>
+          <strong>${count}</strong>
+        </div>
+        <div class="report-bar-track">
+          <div class="report-bar-fill" style="width:${width}%"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* 12. ADMIN */
+
+function renderAdmin() {
+  const ownServices = services.filter(s => s.user_id === currentUser?.id);
+  const ownRequests = requests.filter(r => r.owner_id === currentUser?.id);
+
+  if ($("adminServices")) $("adminServices").textContent = ownServices.length;
+  if ($("adminRequests")) $("adminRequests").textContent = ownRequests.length;
+  if ($("adminCompleted")) {
+    $("adminCompleted").textContent =
+      ownRequests.filter(r => r.status === "completed").length;
+  }
+  if ($("adminRevenue")) $("adminRevenue").textContent = "—";
+
+  const container = $("adminServicesList");
+  if (!container) return;
+
+  container.innerHTML = ownServices.map(service => `
+    <div class="admin-service-row">
+      <div>
+        <strong>${escapeHTML(service.name)}</strong>
+        <small>${escapeHTML(categoryName(service.category))}</small>
+      </div>
+      <button class="btn danger" data-action="delete-service"
+        data-id="${escapeHTML(service.id)}" type="button">حذف</button>
+    </div>
+  `).join("");
+}
+
+async function deleteService(id) {
+  if (!confirm("ایا غواړئ دا خدمت حذف کړئ؟")) return;
+
+  try {
+    const { error } = await supabaseClient
+      .from("services")
+      .delete()
+      .eq("id", id)
+      .eq("user_id", currentUser.id);
+
+    if (error) throw error;
+
+    await loadOnlineData();
+    toast("خدمت حذف شو.");
+  } catch (error) {
+    showError(error, "خدمت حذف نه شو.");
+  }
+}
+
+/* 13. SETTINGS */
 
 function renderSettings() {
-
-  $("businessName").value =
-    settings.businessName || "افغان ډیجیټل هب";
-
-  $("languageSelect").value =
-    settings.language || "ps";
+  if ($("businessName")) {
+    $("businessName").value = settings.businessName || "Afghan Digital Hub";
+  }
+  if ($("languageSelect")) {
+    $("languageSelect").value = settings.language || "ps";
+  }
 }
 
 function saveSettingsForm() {
-
-  settings.businessName =
-    $("businessName").value.trim() ||
-    "افغان ډیجیټل هب";
-
-  settings.language =
-    $("languageSelect").value;
-
+  settings.businessName = $("businessName")?.value.trim() || "Afghan Digital Hub";
+  settings.language = $("languageSelect")?.value || "ps";
   saveSettings();
-
-  toast("تنظیمات خوندي شول.");
+  toast("تنظیمات خوندي شوې.");
 }
 
-
-/* =========================================
-   BACKUP AND RESTORE
-========================================= */
+/* 14. BACKUP */
 
 function exportBackup() {
-
   const backup = {
-
-    version: 2,
-
-    data: db,
-
+    services,
+    requests,
+    favorites,
     settings,
-
-    createdAt: new Date().toISOString()
-
+    exportedAt: new Date().toISOString()
   };
 
-  const blob = new Blob(
-    [JSON.stringify(backup, null, 2)],
-    { type: "application/json" }
-  );
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {
+    type: "application/json"
+  });
 
   const url = URL.createObjectURL(blob);
-
-  const a = document.createElement("a");
-
-  a.href = url;
-
-  a.download = "Afghan-Digital-Hub-Backup.json";
-
-  a.click();
-
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 1000);
-
-  toast("Backup فایل جوړ شو.");
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Afghan-Digital-Hub-Backup.json";
+  link.click();
+  URL.revokeObjectURL(url);
+  toast("Backup ښکته شو.");
 }
 
 function importBackup(event) {
-
-  const file = event.target.files?.[0];
-
-  if (!file) return;
-
-  const reader = new FileReader();
-
-  reader.onload = () => {
-
-    try {
-
-      const parsed = JSON.parse(reader.result);
-
-      const incoming = parsed.data || parsed;
-
-      if (
-        !Array.isArray(incoming.services) ||
-        !Array.isArray(incoming.requests) ||
-        !Array.isArray(incoming.favorites)
-      ) {
-        throw new Error("Invalid backup");
-      }
-
-      if (!confirm(
-        "اوسني معلومات د Backup په معلوماتو بدل شي؟"
-      )) {
-        return;
-      }
-
-      db = incoming;
-
-      if (parsed.settings) {
-        settings = parsed.settings;
-        saveSettings();
-      }
-
-      saveDB();
-
-      renderAll();
-
-      toast("Backup بېرته راوګرځول شو.");
-
-    } catch {
-
-      toast(
-        "دا Backup فایل سم نه دی.",
-        "error"
-      );
-
-    }
-
-    event.target.value = "";
-  };
-
-  reader.readAsText(file);
+  toast("د آنلاین معلوماتو Backup مستقیم واردول لا نه دي فعال شوي. د معلوماتو د خوندي ساتلو لپاره Export وکاروئ.");
+  event.target.value = "";
 }
-
-
-/* =========================================
-   RESET DATA
-========================================= */
 
 function resetData() {
-
-  if (!confirm(
-    "ټول محلي خدمات، غوښتنې او خوښې پاکې او اصلي خدمات بېرته واچول شي؟"
-  )) {
-    return;
-  }
-
-  db = {
-    services: starterServices.map(
-      service => ({ ...service })
-    ),
-    requests: [],
-    favorites: []
-  };
-
-  saveDB();
-
-  renderAll();
-
-  toast("ډیمو معلومات بیا تنظیم شول.");
+  toast("آنلاین معلومات په دې تڼۍ نه حذف کېږي. د حذف لپاره د خدمتونو او غوښتنو مدیریت وکاروئ.");
 }
 
-
-/* =========================================
-   THEME
-========================================= */
+/* 15. THEME AND PASSWORD */
 
 function setTheme(theme) {
+  settings.theme = theme;
+  document.body.classList.toggle("light-theme", theme === "light");
+  document.documentElement.setAttribute("data-theme", theme);
 
-  document.body.classList.toggle(
-    "light-theme",
-    theme === "light"
-  );
+  if ($("themeBtn")) $("themeBtn").textContent = theme === "dark" ? "☀" : "☾";
 
   localStorage.setItem(THEME_KEY, theme);
-
-  $("themeBtn").textContent =
-    theme === "light" ? "☾" : "☀";
+  saveSettings();
 }
 
+function toggleTheme() {
+  setTheme(settings.theme === "dark" ? "light" : "dark");
+}
 
-/* =========================================
-   RENDER ALL
-========================================= */
+function togglePassword() {
+  const input = $("authPassword");
+  const button = $("passwordToggle");
+  if (!input || !button) return;
+
+  input.type = input.type === "password" ? "text" : "password";
+  button.textContent = input.type === "password" ? "ښکاره" : "پټ";
+}
+
+/* 16. RENDER */
 
 function renderAll() {
-
   renderDashboard();
-
   renderServices();
-
-  renderRequests();
-
   renderFavorites();
-
+  renderRequests();
   renderReports();
-
   renderAdmin();
-
   renderSettings();
 }
 
+/* 17. INITIALIZATION */
 
-/* =========================================
-   DATE
-========================================= */
-
-function initDate() {
-
-  $("todayDate").textContent =
-    new Date().toLocaleDateString(
-      "ps-AF",
-      {
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-      }
-    );
-
-  $("year").textContent =
-    new Date().getFullYear();
+function initializeDate() {
+  if ($("todayDate")) $("todayDate").textContent = new Date().toLocaleDateString();
+  if ($("year")) $("year").textContent = new Date().getFullYear();
 }
 
+async function initializeApp() {
+  setTheme(localStorage.getItem(THEME_KEY) || settings.theme || "dark");
 
-/* =========================================
-   APPLICATION INITIALIZATION
-========================================= */
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    console.error("Session error:", error);
+    showAuth();
+    return;
+  }
+
+  currentUser = data.session?.user || null;
+
+  if (currentUser) {
+    showApp();
+  } else {
+    showAuth();
+  }
+
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+
+    if (currentUser) {
+      showApp();
+    } else {
+      services = [];
+      requests = [];
+      favorites = [];
+      showAuth();
+    }
+  });
+}
+
+/* 18. EVENT LISTENERS */
 
 document.addEventListener("DOMContentLoaded", () => {
+  $("authForm")?.addEventListener("submit", handleAuth);
 
-  // Login and registration
+  $("authSwitchButton")?.addEventListener("click", () => {
+    setAuthMode(authMode === "login" ? "signup" : "login");
+  });
 
-  $("authForm").addEventListener(
-    "submit",
-    authSubmit
-  );
-
-  $("authSwitchButton").addEventListener(
-    "click",
-    switchAuthMode
-  );
-
-  // Password visibility
-
-  $("passwordToggle").addEventListener(
-    "click",
-    () => {
-
-      const input = $("authPassword");
-
-      const show = input.type === "password";
-
-      input.type = show ? "text" : "password";
-
-      $("passwordToggle").textContent =
-        show ? "پټ" : "ښکاره";
-    }
-  );
-
-  // Password help
-
-  $("forgotPassword").addEventListener(
-    "click",
-    () => {
-
-      message(
-        "authMessage",
-        "دا محلي ډیمو ده؛ د پاسورډ بېرته ترلاسه کولو لپاره آنلاین Auth ته اړتیا ده.",
-        "error"
-      );
-    }
-  );
-
-  // Logout
-
-  $("logoutBtn").addEventListener(
-    "click",
-    logout
-  );
-
-  // Theme
-
-  $("themeBtn").addEventListener(
-    "click",
-    () => {
-
-      const isLight =
-        document.body.classList.contains("light-theme");
-
-      setTheme(isLight ? "dark" : "light");
-    }
-  );
-
-  // Mobile menu
-
-  $("menuBtn").addEventListener(
-    "click",
-    () => {
-      $("sidebar").classList.toggle("open");
-    }
-  );
-
-  // Navigation
+  $("forgotPassword")?.addEventListener("click", resetPassword);
+  $("passwordToggle")?.addEventListener("click", togglePassword);
+  $("logoutBtn")?.addEventListener("click", logout);
 
   document.querySelectorAll("[data-page]").forEach(button => {
-
-    button.addEventListener(
-      "click",
-      () => showPage(button.dataset.page)
-    );
-
+    button.addEventListener("click", () => showPage(button.dataset.page));
   });
 
   document.querySelectorAll("[data-goto]").forEach(button => {
-
-    button.addEventListener(
-      "click",
-      () => showPage(button.dataset.goto)
-    );
-
+    button.addEventListener("click", () => showPage(button.dataset.goto));
   });
 
-  // Service search and filter
+  $("menuBtn")?.addEventListener("click", () => {
+    $("sidebar")?.classList.toggle("open");
+  });
 
-  $("serviceSearch").addEventListener(
-    "input",
-    renderServices
-  );
+  $("serviceSearch")?.addEventListener("input", renderServices);
+  $("serviceCategory")?.addEventListener("change", renderServices);
+  $("serviceForm")?.addEventListener("submit", addService);
 
-  $("serviceCategory").addEventListener(
-    "change",
-    renderServices
-  );
+  $("requestForm")?.addEventListener("submit", submitRequest);
+  $("closeModal")?.addEventListener("click", closeRequest);
+  $("requestSearch")?.addEventListener("input", renderRequests);
+  $("requestFilter")?.addEventListener("change", renderRequests);
 
-  // Add service
+  $("requestModal")?.addEventListener("click", event => {
+    if (event.target === $("requestModal")) closeRequest();
+  });
 
-  $("serviceForm").addEventListener(
-    "submit",
-    addService
-  );
+  $("saveSettings")?.addEventListener("click", saveSettingsForm);
+  $("themeBtn")?.addEventListener("click", toggleTheme);
+  $("exportBtn")?.addEventListener("click", exportBackup);
+  $("importFile")?.addEventListener("change", importBackup);
+  $("resetData")?.addEventListener("click", resetData);
 
-  // Request search and filter
-
-  $("requestSearch").addEventListener(
-    "input",
-    renderRequests
-  );
-
-  $("requestFilter").addEventListener(
-    "change",
-    renderRequests
-  );
-
-  // Request form
-
-  $("requestForm").addEventListener(
-    "submit",
-    submitRequest
-  );
-
-  $("closeModal").addEventListener(
-    "click",
-    closeRequest
-  );
-
-  $("requestModal").addEventListener(
-    "click",
-    event => {
-
-      if (event.target === $("requestModal")) {
-        closeRequest();
-      }
-
-    }
-  );
-
-  // Service and favorite buttons
-
+  /* Dynamic buttons and status selectors */
   document.addEventListener("click", event => {
+    const button = event.target.closest("[data-action]");
+    if (!button) return;
 
-    const requestButton =
-      event.target.closest("[data-id].request-service");
+    const { action, id } = button.dataset;
 
-    if (requestButton) {
-      openRequest(requestButton.dataset.id);
-      return;
-    }
-
-    const favoriteButton =
-      event.target.closest("[data-favorite]");
-
-    if (favoriteButton) {
-      toggleFavorite(favoriteButton.dataset.favorite);
-      return;
-    }
-
-    const deleteButton =
-      event.target.closest("[data-delete]");
-
-    if (deleteButton) {
-      deleteService(deleteButton.dataset.delete);
-    }
-
+    if (action === "favorite") toggleFavorite(id);
+    if (action === "request") openRequest(id);
+    if (action === "delete-service") deleteService(id);
   });
-
-  // Request status changes
 
   document.addEventListener("change", event => {
-
-    if (event.target.matches("[data-status]")) {
-
-      changeStatus(
-        event.target.dataset.status,
-        event.target.value
-      );
-
-    }
-
+    const select = event.target.closest('[data-action="status"]');
+    if (select) changeRequestStatus(select.dataset.id, select.value);
   });
 
-  // Settings
-
-  $("saveSettings").addEventListener(
-    "click",
-    saveSettingsForm
-  );
-
-  // Backup
-
-  $("exportBtn").addEventListener(
-    "click",
-    exportBackup
-  );
-
-  $("importFile").addEventListener(
-    "change",
-    importBackup
-  );
-
-  // Reset
-
-  $("resetData").addEventListener(
-    "click",
-    resetData
-  );
-
-  // Initial setup
-
-  initDate();
-
-  setTheme(
-    localStorage.getItem(THEME_KEY) || "dark"
-  );
-
-  if (currentUser && currentUser.id) {
-
-    showApp();
-
-  } else {
-
+  initializeDate();
+  setAuthMode("login");
+  initializeApp().catch(error => {
+    console.error("App initialization error:", error);
     showAuth();
-
-  }
-
-  console.log(
-    "Afghan Digital Hub offline edition ready."
-  );
-
+    setMessage("authMessage", "له سرور سره اړیکه ټینګه نه شوه.", "error");
+  });
 });
